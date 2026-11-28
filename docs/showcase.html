@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>引擎图形能力 · 真实动态样片 · infographic-video-engine</title>
+<style>
+  :root{
+    --bg:#141210; --card:#1c1916; --card2:#211d19; --line:#2e2823;
+    --ink:#e6ded3; --muted:#8d8478; --accent:#E07A4F; --accent-dim:#7a4a34;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;padding:26px 30px 40px}
+  .wrap{max-width:1220px;margin:0 auto}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:4px}
+  h1{font-size:23px;font-weight:600;letter-spacing:.04em;margin:0}
+  .tag{font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);letter-spacing:.14em;white-space:nowrap}
+  .sub{font-size:12px;color:var(--muted);margin:8px 0 20px;line-height:1.7}
+  .sub b{color:var(--accent);font-weight:500}
+  .hint{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);
+    border:1px solid var(--accent-dim);border-radius:99px;padding:2px 9px;margin-left:6px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .cell{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;
+    cursor:pointer;transition:border-color .2s,transform .2s}
+  .cell:hover{border-color:var(--accent-dim);transform:translateY(-1px)}
+  .frame{position:relative;aspect-ratio:16/9;background:#0d0b0a;overflow:hidden}
+  .frame img{display:block;width:100%;height:100%;object-fit:cover}
+  .frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    opacity:0;transition:opacity .25s;pointer-events:none}
+  .cell:hover .frame video,.f:hover .frame video{opacity:1}
+  .badge{position:absolute;right:7px;bottom:7px;width:22px;height:22px;border-radius:50%;
+    background:rgba(20,18,16,.72);border:1px solid rgba(224,122,79,.5);
+    display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+  .cell:hover .badge,.f:hover .badge{opacity:1}
+  .badge::after{content:"";display:block;margin-left:2px;
+    border-left:7px solid var(--accent);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+  .meta{padding:9px 10px 10px;display:flex;align-items:center;gap:8px}
+  .no{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent-dim);
+    color:#ffd9c6;font:600 10px/20px ui-monospace,Menlo,monospace;text-align:center}
+  .name{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fn{margin-left:auto;font:10px/1.3 ui-monospace,Menlo,Consolas,monospace;
+    color:var(--muted);white-space:nowrap}
+  .strip{margin-top:28px}
+  .strip h2{font-size:15px;font-weight:600;margin:0 0 6px}
+  .strip .cap{font:11px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);margin:0 0 12px}
+  .frames{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .f{background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:5px 5px 7px;
+    cursor:pointer;transition:border-color .2s}
+  .f:hover{border-color:var(--accent-dim)}
+  .f .frame{aspect-ratio:16/9;border-radius:2px}
+  .f span{display:block;text-align:center;font:10px/1.4 ui-monospace,Menlo,monospace;
+    color:var(--accent);margin-top:5px}
+  footer{margin-top:22px;font:10.5px/1.7 ui-monospace,Menlo,monospace;color:var(--muted)}
+
+  /* 灯箱 */
+  .lb{position:fixed;inset:0;background:rgba(9,8,7,.94);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:40px}
+  .lb.on{display:flex}
+  .lb-inner{width:min(1100px,100%)}
+  .lb video{display:block;width:100%;max-height:72vh;background:#000;border-radius:6px;
+    border:1px solid var(--line);object-fit:contain}
+  .lb-bar{display:flex;align-items:center;gap:14px;margin-top:12px}
+  .lb-title{font-size:13px;color:var(--ink)}
+  .lb-note{font:10.5px/1.4 ui-monospace,Menlo,monospace;color:var(--muted);margin-left:auto}
+  .lb button{background:transparent;border:1px solid var(--line);color:var(--ink);
+    width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;
+    transition:border-color .2s,color .2s}
+  .lb button:hover{border-color:var(--accent);color:var(--accent)}
+  .lb .close{position:absolute;top:18px;right:20px}
+  @media(max-width:900px){
+    .grid{grid-template-columns:repeat(2,1fr)}.frames{grid-template-columns:repeat(3,1fr)}.tag{display:none}
+    .lb{padding:16px}.lb .close{top:8px;right:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>引擎图形能力 · 真实动态样片</h1>
+    <div class="tag">006 · MOTION · 3×4 · 6 SEQ</div>
+  </header>
+  <p class="sub">每一段直接截自 <b>Claude_Opus_5.5_工作原理.mp4</b> 的真实渲染输出 —— 与成片逐帧同源。<span class="hint">悬停播放 · 点击放大</span></p>
+
+  <div class="grid">
+    <div class="cell" data-src="clips006/c01.mp4" data-title="01 逐字浮现 · 打字机对话">
+      <div class="frame"><img src="web006/c01.jpg" alt="intro"><video src="clips006/c01.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">01</span><span class="name">逐字浮现 · 打字机对话</span><span class="fn">s_intro · typing</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c02.mp4" data-title="02 Token 切分 · 编号收敛">
+      <div class="frame"><img src="web006/c02.jpg" alt="tokenize"><video src="clips006/c02.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">02</span><span class="name">Token 切分 · 编号收敛</span><span class="fn">s_tokenize · tok_chip</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c03.mp4" data-title="03 3D 点云 · 聚类与透视">
+      <div class="frame"><img src="web006/c03.jpg" alt="embed"><video src="clips006/c03.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">03</span><span class="name">3D 点云 · 聚类与透视</span><span class="fn">s_embed · proj + lerp</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c04.mp4" data-title="04 注意力弧 · 权重线宽">
+      <div class="frame"><img src="web006/c04.jpg" alt="attention"><video src="clips006/c04.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">04</span><span class="name">注意力弧 · 权重线宽</span><span class="fn">s_attention · bez_pts</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c05.mp4" data-title="05 层叠卡片 · 脉冲扫过">
+      <div class="frame"><img src="web006/c05.jpg" alt="layers"><video src="clips006/c05.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">05</span><span class="name">层叠卡片 · 脉冲扫过</span><span class="fn">s_layers · slab + rise</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c06.mp4" data-title="06 概率分布 · 条形增长">
+      <div class="frame"><img src="web006/c06.jpg" alt="predict"><video src="clips006/c06.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">06</span><span class="name">概率分布 · 条形增长</span><span class="fn">s_predict · sort + lerp</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c07.mp4" data-title="07 参数热力 · 读写收敛">
+      <div class="frame"><img src="web006/c07.jpg" alt="train"><video src="clips006/c07.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">07</span><span class="name">参数热力 · 读写收敛</span><span class="fn">s_train · poly + clipRect</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c08.mp4" data-title="08 思考树 · 分叉渐进">
+      <div class="frame"><img src="web006/c08.jpg" alt="think"><video src="clips006/c08.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">08</span><span class="name">思考树 · 分叉渐进</span><span class="fn">s_think · affinity</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c09.mp4" data-title="09 上下文矩阵 · 百万 token">
+      <div class="frame"><img src="web006/c09.jpg" alt="context"><video src="clips006/c09.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">09</span><span class="name">上下文矩阵 · 百万 token</span><span class="fn">s_context · 1,000,000</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c10.mp4" data-title="10 智能体循环 · 环形尾迹">
+      <div class="frame"><img src="web006/c10.jpg" alt="agent"><video src="clips006/c10.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">10</span><span class="name">智能体循环 · 环形尾迹</span><span class="fn">s_agent · tool_loop</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c11.mp4" data-title="11 代码高亮 · 场景缩略网格">
+      <div class="frame"><img src="web006/c11.jpg" alt="meta"><video src="clips006/c11.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">11</span><span class="name">代码高亮 · 场景缩略网格</span><span class="fn">s_meta · scene_thumb</span></div>
+    </div>
+    <div class="cell" data-src="clips006/c12.mp4" data-title="12 片尾 · 蓝橙与标签行">
+      <div class="frame"><img src="web006/c12.jpg" alt="outro"><video src="clips006/c12.mp4" muted loop playsinline preload="none"></video><i class="badge"></i></div>
+      <div class="meta"><span class="no">12</span><span class="name">片尾 · 蓝橙与标签行</span><span class="fn">s_outro · spark + chip</span></div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <h2>3D 交互 · 点云旋转与 token 飞入（连续时间轴，点任意帧跳转）</h2>
+    <p class="cap">proof · embed 场景 31.5s 起 12s 连续渲染 · 6 个采样点 t=0.26 / 2.36 / 4.26 / 6.16 / 9.36 / 12.36</p>
+    <div class="frames">
+      <div class="f" data-full="clips006/full.mp4" data-t="0.068" data-title="连续段 · t=0.26"><div class="frame"><img src="web006/m1.jpg" alt="m1"><video src="clips006/m1.mp4" muted loop playsinline preload="none"></video></div><span>t=0.26</span></div>
+      <div class="f" data-full="clips006/full.mp4" data-t="2.168" data-title="连续段 · t=2.36"><div class="frame"><img src="web006/m2.jpg" alt="m2"><video src="clips006/m2.mp4" muted loop playsinline preload="none"></video></div><span>t=2.36</span></div>
+      <div class="f" data-full="clips006/full.mp4" data-t="4.068" data-title="连续段 · t=4.26"><div class="frame"><img src="web006/m3.jpg" alt="m3"><video src="clips006/m3.mp4" muted loop playsinline preload="none"></video></div><span>t=4.26</span></div>
+      <div class="f" data-full="clips006/full.mp4" data-t="5.968" data-title="连续段 · t=6.16"><div class="frame"><img src="web006/m4.jpg" alt="m4"><video src="clips006/m4.mp4" muted loop playsinline preload="none"></video></div><span>t=6.16</span></div>
+      <div class="f" data-full="clips006/full.mp4" data-t="9.168" data-title="连续段 · t=9.36"><div class="frame"><img src="web006/m5.jpg" alt="m5"><video src="clips006/m5.mp4" muted loop playsinline preload="none"></video></div><span>t=9.36</span></div>
+      <div class="f" data-full="clips006/full.mp4" data-t="11.85" data-title="连续段 · t=12.36"><div class="frame"><img src="web006/m6.jpg" alt="m6"><video src="clips006/m6.mp4" muted loop playsinline preload="none"></video></div><span>t=12.36</span></div>
+    </div>
+  </div>
+
+  <footer>SOURCE · Claude_Opus_5.5_工作原理.mp4 · 1920×1080 / 60fps / bt709 · 展示片段重编码为 960×540 / 30fps，无声，供交互预览</footer>
+</div>
+
+<div class="lb" id="lb" aria-hidden="true">
+  <button class="close" id="lbClose" aria-label="关闭">✕</button>
+  <div class="lb-inner">
+    <video id="lbv" controls playsinline preload="auto" loop></video>
+    <div class="lb-bar">
+      <button id="lbPrev" aria-label="上一个">←</button>
+      <button id="lbNext" aria-label="下一个">→</button>
+      <span class="lb-title" id="lbTitle"></span>
+      <span class="lb-note">← → 切换 · Esc 关闭</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cells = Array.prototype.slice.call(document.querySelectorAll('.cell'));
+  var frames = Array.prototype.slice.call(document.querySelectorAll('.f'));
+  var all = cells.concat(frames);
+  var lb = document.getElementById('lb'), lbv = document.getElementById('lbv');
+  var lbTitle = document.getElementById('lbTitle');
+  var cur = -1, isFull = false;
+
+  all.forEach(function(el, i){
+    var v = el.querySelector('video');
+    el.addEventListener('mouseenter', function(){
+      if (!v) return; v.currentTime = 0; var p = v.play(); if (p) p.catch(function(){});
+    });
+    el.addEventListener('mouseleave', function(){
+      if (!v) return; v.pause(); v.currentTime = 0;
+    });
+    el.addEventListener('click', function(){ open(i); });
+  });
+
+  function open(i){
+    cur = i;
+    var el = all[i];
+    var src = el.dataset.src || el.dataset.full;
+    var t = parseFloat(el.dataset.t || '0');
+    lbTitle.textContent = el.dataset.title || '';
+    lb.classList.add('on'); lb.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+
+    // 先重置，再注册监听，最后设 src —— 缓存命中时也不会错过 loadedmetadata
+    lbv.pause();
+    lbv.removeAttribute('src');
+    lbv.load();
+
+    function onMeta(){
+      if (t > 0) {
+        try { lbv.currentTime = t; } catch(e){}
+        // 等 seek 落定再播，避免 play() 把 pending seek 冲回 0
+        var started = false;
+        function go(){ if (started) return; started = true; var p = lbv.play(); if (p) p.catch(function(){}); }
+        lbv.addEventListener('seeked', go, { once: true });
+        setTimeout(go, 600);
+      } else {
+        var p = lbv.play(); if (p) p.catch(function(){});
+      }
+    }
+    lbv.addEventListener('loadedmetadata', onMeta, { once: true });
+    lbv.src = src;
+  }
+
+  function close(){
+    lb.classList.remove('on'); lb.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+    lbv.pause(); lbv.removeAttribute('src'); lbv.load();
+    cur = -1;
+  }
+  function step(d){
+    if (cur < 0) return;
+    var i = cur + d;
+    if (i < 0 || i >= all.length) return;
+    open(i);
+  }
+  document.getElementById('lbClose').addEventListener('click', close);
+  document.getElementById('lbPrev').addEventListener('click', function(){ step(-1); });
+  document.getElementById('lbNext').addEventListener('click', function(){ step(1); });
+  lb.addEventListener('click', function(e){ if (e.target === lb) close(); });
+  document.addEventListener('keydown', function(e){
+    if (!lb.classList.contains('on')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === ' ') { e.preventDefault(); if (lbv.paused) lbv.play(); else lbv.pause(); }
+  });
+})();
+</script>
+</body>
+</html>

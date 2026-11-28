@@ -1,0 +1,12 @@
+# 信息图视频引擎 Python 依赖
+# 安装：python3 -m pip install -r requirements.txt
+skia-python>=87
+numpy>=1.23
+scipy>=1.9
+Pillow>=9.0            # preview.py 接触表用；早期文档漏列
+edge-tts>=6.3          # 词边界方案；也可只装 CLI 并用 EDGE_TTS 指定
+
+# 外部二进制（不在 pip 里，需系统安装并在 PATH）：
+#   ffmpeg / ffprobe   —— 逐帧编码、拼接、混流
+#   edge-tts           —— make_voice.py 默认 CLI；macOS 旧路径会自动回退
+#   afconvert          —— 仅 macOS；缺失时 make_voice.py 自动用 ffmpeg 转 wav

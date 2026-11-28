@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# 生成物
+work/
+out/
+*.wav
+*.mp3
+
+# 允许 docs 里的展示片段
+*.mp4
+!docs/clips*/*.mp4
+
+# 本机私有配置（旧工程绝对路径）
+scripts/legacy_paths.local.json

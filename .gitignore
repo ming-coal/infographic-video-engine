@@ -4,8 +4,9 @@ __pycache__/
 .DS_Store
 
 # 生成物
-work/
-out/
+# 只忽略工程根目录的生成物；assets/example/work 是示例数据，必须入库
+/work/
+/out/
 *.wav
 *.mp3
 

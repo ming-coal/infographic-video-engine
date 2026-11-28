@@ -10,7 +10,7 @@ BGM 合成与 ducking 混音 → 双比例封面。
 
 ![能力展示](docs/hero.png)
 
-**[交互式能力展示页](docs/showcase.html)**（克隆后本地打开；GitHub 网页只显示源码） —— 12 个镜头悬停即播、点击放大、底部连续时间轴可跳转。
+**[在线能力展示页 →](https://ming-coal.github.io/infographic-video-engine/showcase.html)**（也可克隆后打开 `docs/showcase.html`） —— 12 个镜头悬停即播、点击放大、底部连续时间轴可跳转。
 所有片段都是从真实成片按帧抽出来的，不是手绘模拟。
 
 ---
